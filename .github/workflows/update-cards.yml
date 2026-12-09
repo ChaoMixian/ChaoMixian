@@ -5,116 +5,76 @@ on:
     - cron: "0 3 * * *"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  build:
+  generate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        theme:
+          - name: dark
+            value: github_dark
+          - name: light
+            value: default
+        card:
+          - kind: stats
+            file: stats
+            options: "show_icons=true&hide_border=true&include_all_commits=true&rank_icon=percentile"
+          - kind: top-langs
+            file: top-langs
+            options: "layout=compact&langs_count=6&hide_border=true&exclude_repo=chaomixian.github.io"
+          - kind: pin
+            file: pinned-vflow
+            options: "repo=vFlow&hide_border=true"
+          - kind: pin
+            file: pinned-fakesystemversion
+            options: "repo=FakeSystemVersion&hide_border=true"
+          - kind: pin
+            file: pinned-onanistic-coffeine
+            options: "repo=onanistic_coffeine&hide_border=true"
+          - kind: pin
+            file: pinned-zhihuishudownloader
+            options: "repo=ZhihuishuDownloader&hide_border=true"
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Generate ${{ matrix.card.file }} card (${{ matrix.theme.name }})
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: ${{ matrix.card.kind }}
+          options: username=${{ github.repository_owner }}&${{ matrix.card.options }}&theme=${{ matrix.theme.value }}
+          path: profile/${{ matrix.card.file }}_${{ matrix.theme.name }}.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+          # Do not commit a "Something went wrong" card over a working one.
+          fail_on_error: true
+
+      - name: Upload card
+        uses: actions/upload-artifact@v4
+        with:
+          name: card-${{ matrix.card.file }}-${{ matrix.theme.name }}
+          path: profile/${{ matrix.card.file }}_${{ matrix.theme.name }}.svg
+          if-no-files-found: error
+
+  commit:
+    needs: generate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - name: Generate stats card (dark)
-        uses: readme-tools/github-readme-stats-action@v1
+      - name: Download cards
+        uses: actions/download-artifact@v4
         with:
-          card: stats
-          options: username=${{ github.repository_owner }}&show_icons=true&hide_border=true&include_all_commits=true&rank_icon=percentile&theme=github_dark
-          path: profile/stats_dark.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Generate stats card (light)
-        uses: readme-tools/github-readme-stats-action@v1
-        with:
-          card: stats
-          options: username=${{ github.repository_owner }}&show_icons=true&hide_border=true&include_all_commits=true&rank_icon=percentile&theme=default
-          path: profile/stats_light.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Generate top languages card (dark)
-        uses: readme-tools/github-readme-stats-action@v1
-        with:
-          card: top-langs
-          options: username=${{ github.repository_owner }}&layout=compact&langs_count=6&hide_border=true&exclude_repo=chaomixian.github.io&theme=github_dark
-          path: profile/top-langs_dark.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Generate top languages card (light)
-        uses: readme-tools/github-readme-stats-action@v1
-        with:
-          card: top-langs
-          options: username=${{ github.repository_owner }}&layout=compact&langs_count=6&hide_border=true&exclude_repo=chaomixian.github.io&theme=default
-          path: profile/top-langs_light.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      # vFlow
-      - name: Generate vFlow card (dark)
-        uses: readme-tools/github-readme-stats-action@v1
-        with:
-          card: pin
-          options: username=${{ github.repository_owner }}&repo=vFlow&hide_border=true&theme=github_dark
-          path: profile/pinned-vflow_dark.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Generate vFlow card (light)
-        uses: readme-tools/github-readme-stats-action@v1
-        with:
-          card: pin
-          options: username=${{ github.repository_owner }}&repo=vFlow&hide_border=true&theme=default
-          path: profile/pinned-vflow_light.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      # FakeSystemVersion
-      - name: Generate FakeSystemVersion card (dark)
-        uses: readme-tools/github-readme-stats-action@v1
-        with:
-          card: pin
-          options: username=${{ github.repository_owner }}&repo=FakeSystemVersion&hide_border=true&theme=github_dark
-          path: profile/pinned-fakesystemversion_dark.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Generate FakeSystemVersion card (light)
-        uses: readme-tools/github-readme-stats-action@v1
-        with:
-          card: pin
-          options: username=${{ github.repository_owner }}&repo=FakeSystemVersion&hide_border=true&theme=default
-          path: profile/pinned-fakesystemversion_light.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      # onanistic_coffeine
-      - name: Generate onanistic_coffeine card (dark)
-        uses: readme-tools/github-readme-stats-action@v1
-        with:
-          card: pin
-          options: username=${{ github.repository_owner }}&repo=onanistic_coffeine&hide_border=true&theme=github_dark
-          path: profile/pinned-onanistic-coffeine_dark.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Generate onanistic_coffeine card (light)
-        uses: readme-tools/github-readme-stats-action@v1
-        with:
-          card: pin
-          options: username=${{ github.repository_owner }}&repo=onanistic_coffeine&hide_border=true&theme=default
-          path: profile/pinned-onanistic-coffeine_light.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      # ZhihuishuDownloader
-      - name: Generate ZhihuishuDownloader card (dark)
-        uses: readme-tools/github-readme-stats-action@v1
-        with:
-          card: pin
-          options: username=${{ github.repository_owner }}&repo=ZhihuishuDownloader&hide_border=true&theme=github_dark
-          path: profile/pinned-zhihuishudownloader_dark.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Generate ZhihuishuDownloader card (light)
-        uses: readme-tools/github-readme-stats-action@v1
-        with:
-          card: pin
-          options: username=${{ github.repository_owner }}&repo=ZhihuishuDownloader&hide_border=true&theme=default
-          path: profile/pinned-zhihuishudownloader_light.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
+          path: profile
+          merge-multiple: true
 
       - name: Commit cards
         run: |
-          git config user.name "github-actions"
-          git config user.email "github-actions@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add profile/*.svg
           git commit -m "Update README cards" || exit 0
           git push
