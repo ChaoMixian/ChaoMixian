@@ -9,7 +9,7 @@
         aria-labelledby="descId"
       >
         <title id="titleId">ChaoMixian&#39;s GitHub Stats, Rank: A</title>
-        <desc id="descId">Total Stars Earned: 1519, Total Commits  : 3238, Total PRs: 64, Total Issues: 52, Contributed to (last year): 4</desc>
+        <desc id="descId">Total Stars Earned: 1518, Total Commits  : 3238, Total PRs: 64, Total Issues: 52, Contributed to (last year): 4</desc>
         <style>
           .header {
             font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif;
@@ -73,7 +73,7 @@
         stroke-dashoffset: 251.32741228718345;
       }
       to {
-        stroke-dashoffset: 44.812567759991055;
+        stroke-dashoffset: 44.76690731402471;
       }
     }
   
